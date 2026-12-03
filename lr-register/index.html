@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทะเบียนคลอด LR รพ.ยางตลาด</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm — a ward register, not a marketing page
+   IDEA: the bound delivery register book of the labour room, one line per birth
+   PICTURE: the working register itself — table, form and counts are the picture
+   COLOUR and TYPE: hospital navy ground bar, white pages, pink accent for C/S & flags; Kanit titles, Sarabun body
+   LAYOUT: sticky tab strip, one working panel per tab, form in calm sections */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f6fb,#0d1522);--page:light-dark(#fff,#142033);--ink:light-dark(#1c2a3d,#e6edf7);
+  --muted:light-dark(#5d6b80,#9fb0c6);--line:light-dark(#d9e2ee,#26354d);--navy:light-dark(#0d3b78,#8fb8ef);
+  --blue:light-dark(#1565c0,#64a8f0);--sky:light-dark(#e8f1fb,#1a2b44);--ok:light-dark(#e6f5ee,#143327);
+  --pink:#d6457c;--amber:light-dark(#b26a00,#f5b54a);--red:light-dark(#c62828,#ff7b7b);--field:light-dark(#fff,#0f1a2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Sarabun",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Kanit","Sarabun",sans-serif;font-weight:500;margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:linear-gradient(100deg,#0d3b78,#1565c0);color:#fff;padding:14px max(4vw,16px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:50%;background:#fff;color:#0d3b78;display:grid;place-items:center;font:600 17px Kanit,sans-serif;flex:none}
+.top h1{font-size:clamp(20px,2.6vw,28px)}.top p{margin:0;opacity:.85;font-size:14px}
+.pill{flex:none;margin-left:auto;background:rgba(255,255,255,.16);border-radius:99px;padding:5px 12px;font-size:14px;white-space:nowrap}
+.tabs{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--line);display:flex;gap:2px;padding:0 max(4vw,16px);overflow-x:auto}
+.tabs a{flex:none;padding:13px 14px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--blue);border-color:var(--blue)}
+main{max-width:1320px;margin:0 auto;padding:18px max(4vw,16px) 40px;display:grid;gap:16px}
+.trial{background:light-dark(#fff4e0,#3a2a10);border:1px solid light-dark(#f3c77a,#7a5a20);border-radius:12px;padding:10px 16px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.trial b{color:var(--amber)}.trial span{flex:1 1 320px}
+.panel{background:var(--page);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.panel>h2,.panel>h3{color:var(--navy);margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.panel h2{font-size:22px}.panel h3{font-size:18px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.bar .grow{flex:1 1 220px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--field);font-size:16px;min-height:44px}
+textarea{min-height:0}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #90caf9;outline-offset:1px}
+.bar input,.bar select{width:auto}
+input.bad{border-color:var(--red);background:light-dark(#fdecea,#3a1717)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:9px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;text-decoration:none;white-space:nowrap;font-weight:600}
+.btn.ghost{background:transparent;color:var(--blue)}.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.danger{background:var(--red);border-color:var(--red)}.btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--muted);font-size:14px}.nw{white-space:nowrap}.n{text-align:right}.flag{color:var(--red);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{background:#0d3b78;color:#fff;text-align:left;padding:8px 10px;font-weight:600;font-size:14px;vertical-align:bottom}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--sky)}
+.inf+.inf{border-top:1px dashed var(--line);margin-top:3px;padding-top:3px}
+.risk{color:var(--muted);font-size:14px;max-width:240px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted)}
+/* form */
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 14px}
+.grid label{display:grid;gap:3px;font-size:14px;font-weight:600;color:var(--muted);align-content:start}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s6{grid-column:1/-1}
+.hn{display:flex;gap:6px}
+.checks{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--muted);font-weight:600}
+.checks label{display:inline-flex;gap:6px;align-items:center;font-weight:400;color:var(--ink)}
+.checks input{width:20px;min-height:20px;height:20px}
+fieldset.infant{border:1px solid var(--line);border-radius:12px;padding:10px 14px 14px;margin:0 0 12px}
+fieldset.infant legend{font:500 16px Kanit,sans-serif;color:var(--navy);padding:0 6px}
+.errs{background:light-dark(#fdecea,#3a1717);border:1px solid light-dark(#f5a3a3,#7a2a2a);border-radius:12px;padding:10px 16px}
+.errs ul{margin:4px 0 0;padding-left:20px}
+.save{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 94%,transparent);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.save .left{margin-right:auto}
+/* overview */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{border-radius:16px;padding:14px 16px;color:#fff;display:grid;gap:2px}
+.card h3{font-size:16px}.card b{font:600 clamp(28px,3.4vw,38px)/1.1 Kanit,sans-serif}.card b small{font-size:16px;font-weight:500}.card p{margin:0;font-size:14px;opacity:.92}
+.c1{background:linear-gradient(135deg,#1565c0,#1e88e5)}.c2{background:linear-gradient(135deg,#00897b,#26a69a)}
+.c3{background:linear-gradient(135deg,#c23a6e,#ec6b9a)}.c4{background:linear-gradient(135deg,#d07f00,#f5a623)}
+.two{display:grid;grid-template-columns:1.7fr 1fr;gap:16px;align-items:start}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-bottom:6px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qt{background:var(--sky);border-radius:12px;padding:10px 12px;display:grid}.qt.good{background:var(--ok)}
+.qt span{font-size:14px;color:var(--muted)}.qt b{font:600 24px Kanit,sans-serif;color:var(--navy)}.qt b small{font:400 13px Sarabun,sans-serif;color:var(--muted)}
+.list td{padding:5px 8px;font-size:15px}
+/* dialog + toast */
+.modal{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;place-items:center;z-index:20;padding:16px}
+.modal.on{display:grid}.modal>div{background:var(--page);border-radius:16px;padding:20px;max-width:440px;width:100%;display:grid;gap:14px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0d3b78;color:#fff;padding:10px 18px;border-radius:12px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.who{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}.who .pill{margin-left:0}
+.who button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:99px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:32px}
+.gate{max-width:440px;margin:24px auto;display:grid;gap:12px}.gate label{display:grid;gap:4px;font-weight:600;color:var(--muted);font-size:14px}
+.pdpa{color:var(--muted);font-size:13px;text-align:center;padding:4px 0 16px}
+.tag{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--sky);color:var(--navy);white-space:nowrap}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.q{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.s3{grid-column:1/-1}.q{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pill{margin-left:0}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--muted);font-size:13px}.stack td:empty{display:none}
+  .stack tr{border-bottom:1px solid var(--line)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true">LR</div>
+  <div><h1>ทะเบียนคลอด</h1><p>งานห้องคลอด โรงพยาบาลยางตลาด</p></div>
+  <div class="who"><span class="pill" id="store-pill">กำลังเชื่อมต่อ…</span><button type="button" id="reload" hidden title="โหลดข้อมูลล่าสุด">↻ รีเฟรช</button><button type="button" id="logout" hidden>ออกจากระบบ</button></div>
+</header>
+<nav class="tabs" aria-label="เมนู" id="tabs" hidden>
+  <a href="#register" id="t-register">ทะเบียนรายเดือน</a>
+  <a href="#new" id="t-new">+ บันทึกการคลอด</a>
+  <a href="#overview" id="t-overview">ภาพรวม/ตัวชี้วัด</a>
+  <a href="#io" id="t-io">นำเข้า/ส่งออก Excel</a>
+  <a href="#admin" id="t-admin">บัญชี/ผู้ดูแล</a>
+</nav>
+<main>
+  <section id="v-gate" hidden></section>
+  <section id="v-register" hidden></section>
+  <section id="v-form" hidden></section>
+  <section id="v-overview" hidden></section>
+  <section id="v-io" hidden></section>
+  <section id="v-admin" hidden></section>
+</main>
+<p class="pdpa">ข้อมูลระบุตัวผู้ป่วย ใช้เพื่อการดูแลและรายงานของโรงพยาบาลเท่านั้น · ทุกการเข้าดู/แก้ไขถูกบันทึก · ข้อมูลเก็บใน Google Drive ของโรงพยาบาล</p>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div><p id="modal-msg"></p><div class="acts"><button class="btn ghost" id="modal-no">ยกเลิก</button><button class="btn" id="modal-yes">ยืนยัน</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=(s,e)=>(e||document).querySelector(s),$$=(s,e)=>[...(e||document).querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TH_M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_S=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const C={RIGHTS:['UC ในเขต','UC นอกเขต มีใบส่งตัว','UC นอกเขตไม่มีใบส่งตัว','ปกส','ปกส(ชำระเงิน)','จ่ายตรง','ข้าราชการ/รัฐวิสาหกิจ','ชำระเงิน','อปท.','สิทธิอื่น'],
+  LAB:['Y','N','น้อยกว่า3เดือน','at LR','NO ANC'],RES:['Neg','Pos','ไม่มีผล','ไม่ได้ตรวจ'],ATK:['neg','pos','ไม่ได้ตรวจ'],
+  VAC:['0','1','2','3','4','5','ไม่ได้ฉีด','ไม่มีข้อมูล'],YN:['N','Y'],SEX:['ชาย','หญิง','ไม่ระบุ'],OUT:['มีชีพ','ไร้ชีพ'],
+  MODES:[['ND','ND คลอดปกติ','normal'],['V/E c VBAC','VBAC (V/E)','instrument'],['V/E','V/E สุญญากาศ','instrument'],['F/E','F/E คีม','instrument'],
+    ['Breech assisting','ท่าก้น','breech'],['C/S','C/S ผ่าท้องคลอด','cs'],['C/S c TR','C/S c TR (ทำหมัน)','cs'],['BBA','BBA คลอดก่อนถึง รพ.','bba']],
+  PER:['LML episiotomy','RML episiotomy','1st degree tear','2nd degree tear','3rd degree tear','4th degree tear','old tear','intact'],
+  TAMBON:['ยางตลาด','หัวงัว','อุ่มเม่า','บัวบาน','เว่อ','อิตื้อ','หัวนาคำ','หนองอิเฒ่า','ดอนสมบูรณ์','นาเชือก','คลองขาม','เขาพระนอน','นาดี','โนนสูง','หนองตอกแป้น']};
+const GROUP=Object.fromEntries(C.MODES.map(m=>[m[0],m[2]]));
+const GL={normal:'คลอดปกติ',instrument:'หัตถการ V/E·F/E',breech:'ท่าก้น',cs:'ผ่าท้องคลอด',bba:'BBA',other:'ไม่ระบุ'};
+const GC={normal:'#1e88e5',instrument:'#8e6bd6',breech:'#26a69a',cs:'#ec6b9a',bba:'#f5a623',other:'#9aa8bb'};
+
+/* ---------- helpers ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const thDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return `${d} ${TH_S[m-1]} ${y+543}`};
+const fyOf=s=>{const y=+s.slice(0,4),m=+s.slice(5,7);return y+543+(m>=10?1:0)};
+const num=v=>{if(v==null)return null;const m=String(v).match(/-?\d+(?:\.\d+)?/);return m?+m[0]:null};
+const int=v=>{const f=num(v);return f==null?null:Math.round(f)};
+const gaW=v=>{const m=String(v??'').match(/^\s*(\d{1,2})\s*(?:\+\s*(\d))?/);if(!m)return null;const w=+m[1];return w<4||w>45?null:w+(m[2]?+m[2]/7:0)};
+const normGA=v=>{if(!v)return null;const m=String(v).match(/^\s*(\d{1,2})\s*(?:\+\s*(\d))?\s*$/);return m?m[1]+(m[2]?'+'+m[2]:''):String(v).trim()};
+const normTime=v=>{if(v==null||v==='')return null;if(v instanceof Date)return pad(v.getHours())+':'+pad(v.getMinutes());let s=String(v).trim(),h,mi,m;
+  if(typeof v==='number'&&v<1){const t=Math.round(v*1440);return pad(Math.floor(t/60))+':'+pad(t%60)}
+  if(m=s.match(/^(\d{1,2})[.:](\d{1,2})$/)){h=+m[1];mi=m[2].length==1?+(m[2]+'0'):+m[2]}else if(m=s.match(/^(\d{3,4})$/)){h=+s.slice(0,-2);mi=+s.slice(-2)}else return s;
+  return h>23||mi>59?s:pad(h)+':'+pad(mi)};
+const group=d=>{if(GROUP[d.labor_mode])return GROUP[d.labor_mode];const s=String(d.labor_text||'').replace(/\s+/g,'').toUpperCase();if(!s)return null;
+  if(s.includes('BBA'))return'bba';if(s.includes('C/S')||s.startsWith('CS'))return'cs';if(/V\/E|F\/E/.test(s))return'instrument';if(/BREECH|BR\./.test(s))return'breech';if(/^(ND|NC)/.test(s))return'normal';return null};
+function splitLabor(t){const s=String(t||'').replace(/\s+/g,' ').trim();if(!s)return[null,null,null];const f=s.replace(/ /g,'').toUpperCase();let mode=null;
+  for(const c of['V/E c VBAC','C/S c TR','C/S','V/E','F/E','BBA','Breech assisting','ND'])if(f.startsWith(c.replace(/ /g,'').toUpperCase())){mode=c;break}
+  if(!mode){const g=group({labor_text:s});mode={cs:f.includes('TR')?'C/S c TR':'C/S',normal:'ND',bba:'BBA',breech:'Breech assisting'}[g]||null}
+  const u=s.toUpperCase();let per=/LML/.test(u)?'LML episiotomy':/RML/.test(u)?'RML episiotomy':/OLD\s*TEAR/.test(u)?'old tear':null;
+  const dg=u.match(/\b([1-4])\s*(?:ST|ND|RD|TH)?[\s-]*DEGREE/);if(!per&&dg)per=['1st','2nd','3rd','4th'][dg[1]-1]+' degree tear';return[mode,per,s]}
+function laborText(d){const{labor_mode:m,perineum:p,labor_text:x}=d;if(!m)return x||'';const flat=s=>String(s||'').replace(/\s+/g,'').toUpperCase();
+  if(x&&group({labor_text:x})===GROUP[m]&&flat(x).startsWith(flat(m).slice(0,3)))return x;const s=m+(p?' c '+p:'');return x?s+' '+x:s}
+const apgar=i=>[i.apgar1,i.apgar5,i.apgar10].some(v=>v!=null)?[i.apgar1,i.apgar5,i.apgar10].map(v=>v??'').join('-'):'';
+const uid=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function ask(msg,yes='ยืนยัน'){return new Promise(r=>{const m=$('#modal');$('#modal-msg').textContent=msg;$('#modal-yes').textContent=yes;m.classList.add('on');
+  const done=v=>{m.classList.remove('on');$('#modal-yes').onclick=$('#modal-no').onclick=null;r(v)};$('#modal-yes').onclick=()=>done(true);$('#modal-no').onclick=()=>done(false);$('#modal-yes').focus()})}
+
+/* ---------- storage: Google Apps Script + Google Sheets ---------- */
+let rows=[],ready=false,me=null,loadedAt=0;
+const LS_API='lr-register-api',SS_TOK='lr-register-token';
+const cfgURL=()=>((window.LR_CONFIG||{}).API_URL||'').trim();
+const apiURL=()=>{try{return cfgURL()||localStorage.getItem(LS_API)||''}catch(e){return cfgURL()}};
+const token=()=>{try{return sessionStorage.getItem(SS_TOK)||''}catch(e){return ''}};
+const setToken=t=>{try{t?sessionStorage.setItem(SS_TOK,t):sessionStorage.removeItem(SS_TOK)}catch(e){}};
+const pill=t=>$('#store-pill').textContent=t;
+const can=r=>me&&({viewer:1,nurse:2,admin:3}[me.role]||0)>=({viewer:1,nurse:2,admin:3}[r]);
+async function api(action,payload={}){const url=apiURL();if(!url)throw new Error('ยังไม่ได้ตั้งค่า URL ของ Apps Script');
+  let res;try{res=await fetch(url,{method:'POST',body:JSON.stringify({...payload,action,token:token()}),redirect:'follow'})}catch(e){throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจอินเทอร์เน็ต หรือ URL ของ Apps Script)')}
+  let j;try{j=await res.json()}catch(e){throw new Error('เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง — ตรวจว่า deploy เป็นเว็บแอป สิทธิ์ "ทุกคน" แล้ว')}
+  if(j.auth){setToken('');me=null;showGate();throw new Error(j.error)}if(!j.ok)throw new Error(j.error||'ทำรายการไม่สำเร็จ');return j}
+async function loadAll(quiet){if(!quiet)pill('กำลังโหลด…');try{const j=await api('list');rows=j.rows||[];ready=true;loadedAt=Date.now();pill(me.display+' · '+({admin:'ผู้ดูแล',nurse:'บันทึก/แก้ไข',viewer:'ดูอย่างเดียว'}[me.role]||me.role));render()}
+  catch(e){pill('โหลดข้อมูลไม่สำเร็จ');toast(e.message)}}
+async function put(d){const clean={...d};delete clean._m;delete clean._y;const j=await api('save',{doc:clean});const i=rows.findIndex(r=>r.id===j.doc.id);i<0?rows.push(j.doc):rows[i]=j.doc;render();return j.doc}
+async function del(id){await api('remove',{id});rows=rows.filter(r=>r.id!==id);render()}
+function showGate(){$('#tabs').hidden=true;$('#logout').hidden=$('#reload').hidden=true;for(const v of['register','form','overview','io','admin'])$('#v-'+v).hidden=true;
+  const g=$('#v-gate');g.hidden=false;const url=apiURL();
+  if(!url){pill('ยังไม่ได้ตั้งค่า');g.innerHTML=`<form class="panel gate" id="g-url"><h2>ตั้งค่าครั้งแรก</h2><p class="muted">วาง URL ของเว็บแอป Google Apps Script (ลงท้ายด้วย <b>/exec</b>) ที่ได้จากขั้นตอนติดตั้งใน README · ตั้งครั้งเดียวต่อเครื่อง หรือให้ผู้ดูแลใส่ไว้ใน config.js ให้ทุกเครื่อง</p>
+    <label>URL ของ Apps Script<input name="u" required placeholder="https://script.google.com/macros/s/…/exec" inputmode="url"></label><button class="btn">บันทึก</button></form>`;
+    $('#g-url').onsubmit=async e=>{e.preventDefault();const u=e.target.u.value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){toast('URL ต้องเป็นของ script.google.com และลงท้ายด้วย /exec');return}
+      try{localStorage.setItem(LS_API,u)}catch(err){}showGate()};return}
+  pill('กรุณาเข้าสู่ระบบ');g.innerHTML=`<form class="panel gate" id="g-login" autocomplete="on"><h2>เข้าสู่ระบบ</h2>
+    <label>ชื่อผู้ใช้<input name="username" autocomplete="username" required autofocus></label><label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn" id="g-btn">เข้าสู่ระบบ</button><p class="muted">ขอบัญชีได้ที่ผู้ดูแลระบบ · ออกจากระบบอัตโนมัติเมื่อปิดแท็บหรือครบ 6 ชั่วโมง
+    ${cfgURL()?'':' · <a href="#" id="g-reset">เปลี่ยน URL เซิร์ฟเวอร์</a>'}</p></form>`;
+  const r=$('#g-reset');if(r)r.onclick=e=>{e.preventDefault();try{localStorage.removeItem(LS_API)}catch(err){}showGate()};
+  $('#g-login').onsubmit=async e=>{e.preventDefault();const b=$('#g-btn');b.disabled=true;b.textContent='กำลังตรวจสอบ…';
+    try{const j=await api('login',{username:e.target.username.value.trim(),password:e.target.password.value});setToken(j.token);me=j.user;enter()}
+    catch(err){toast(err.message);b.disabled=false;b.textContent='เข้าสู่ระบบ'}}}
+function enter(){$('#v-gate').hidden=true;$('#tabs').hidden=false;$('#logout').hidden=$('#reload').hidden=false;$('#t-new').hidden=!can('nurse');route();loadAll()}
+async function initStore(){if(!apiURL()||!token()){showGate();return}pill('กำลังเชื่อมต่อ…');
+  try{const j=await api('me');me=j.user;enter()}catch(e){if(token())toast(e.message);showGate()}}
+$('#logout').onclick=async()=>{try{await api('logout')}catch(e){}setToken('');me=null;rows=[];showGate()};
+$('#reload').onclick=()=>loadAll();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&Date.now()-loadedAt>120000&&!(view==='form'&&formDirty))loadAll(true)});
+
+/* ---------- derived: sequence by month / fiscal year ---------- */
+function withSeq(){const t=d=>(d.infants||[]).map(i=>i.birth_time||'99').sort()[0]||'99';
+  const s=[...rows].sort((a,b)=>(a.deliver_date+t(a)).localeCompare(b.deliver_date+t(b))||a.id.localeCompare(b.id));const cm={},cy={};
+  for(const d of s){const m=d.deliver_date.slice(0,7),y=fyOf(d.deliver_date);d._m=cm[m]=(cm[m]||0)+1;d._y=cy[y]=(cy[y]||0)+1}return s}
+
+/* ---------- router ---------- */
+let view='register',editId=null,curYM=todayISO().slice(0,7),q='',fy=fyOf(todayISO()),fyMonth='';
+function route(){const h=location.hash.slice(1)||'register';editId=null;
+  if(h.startsWith('edit-')){view='form';editId=h.slice(5)}else view={new:'form',overview:'overview',io:'io',admin:'admin'}[h]||'register';if(!me){return}if(view==='form'&&!editId&&!can('nurse'))view='register';
+  for(const t of['register','new','overview','io','admin'])$('#t-'+t).classList.toggle('on',(t===h)||(t==='new'&&view==='form'&&!editId)||(t==='register'&&h.startsWith('edit-')));
+  for(const v of['register','form','overview','io','admin'])$('#v-'+v).hidden=v!==view;formDirty=false;render(true);window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+function render(force){if(!me)return;if(view==='register')renderRegister();else if(view==='overview')renderOverview();else if(view==='io')renderIO();else if(view==='admin')renderAdmin();else if(view==='form'&&(force||!formDirty))renderForm()}
+
+/* ---------- register ---------- */
+function renderRegister(){const all=withSeq();const [y,m]=curYM.split('-').map(Number);const ql=q.trim().toLowerCase();
+  const list=ql?all.filter(d=>[d.mother_hn,d.mother_name,d.husband_name,...(d.infants||[]).flatMap(i=>[i.hn,i.name])].some(v=>String(v||'').toLowerCase().includes(ql))):all.filter(d=>d.deliver_date.startsWith(curYM));
+  const body=list.map(d=>`<tr class="row" data-id="${esc(d.id)}"><td class="nw">${d._m}/${d._y}</td><td class="nw">${thDate(d.deliver_date)}</td><td>${esc(d.mother_hn)}</td><td>${esc(d.mother_name)}</td>
+    <td class="n">${esc(d.age??'')}</td><td class="nw">${esc(d.ga||'')}</td><td class="nw">${[d.g,d.p_term,d.p_preterm,d.a,d.l].map(v=>v??'-').join(' ')}</td><td>${esc(laborText(d))}</td>
+    <td>${(d.infants||[]).map((i,k)=>`<div class="inf">${d.infants.length>1?'<b>Twin'+'ABCDE'[k]+'</b> ':''}${esc(i.hn||'—')} · ${esc(i.sex||'?')} · ${i.bw?`<span class="${i.bw<2500?'flag':''}">${i.bw.toLocaleString()} g</span>`:'—'} · <span class="${i.apgar1!=null&&i.apgar1<=7?'flag':''}">${esc(apgar(i)||'—')}</span> · ${esc(i.birth_time||'')}${i.outcome==='ไร้ชีพ'?' <span class="flag">ไร้ชีพ</span>':''}</div>`).join('')}</td>
+    <td>${(d.infants||[]).map(i=>`<div>${esc(i.attendant||'')}</div>`).join('')}</td><td>${esc(d.right_||'')}</td><td class="risk">${esc(d.risk||'')}</td></tr>`).join('');
+  const prev=new Date(y,m-2,1),next=new Date(y,m,1);const ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+  $('#v-register').innerHTML=`<div class="panel"><div class="bar">${ql?'':`<button class="btn ghost" data-ym="${ym(prev)}">‹ ก่อนหน้า</button><input type="month" id="ym" value="${curYM}" aria-label="เดือน"><button class="btn ghost" data-ym="${ym(next)}">ถัดไป ›</button>`}
+    <input type="search" class="grow" id="q" placeholder="ค้นหา HN / ชื่อ มารดา สามี ทารก" value="${esc(q)}">${can('nurse')?'<a class="btn" href="#new">+ บันทึกการคลอด</a>':''}</div>
+    <h2>${ql?`ผลการค้นหา — ${list.length} ราย`:`ทะเบียนคลอด ${TH_M[m-1]} ${y+543} — ${list.length} ราย`}</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>ลำดับ เดือน/ปี</th><th>วันที่</th><th>HN แม่</th><th>มารดา</th><th>อายุ</th><th>GA</th><th>G P P A L</th><th>Type of labor</th><th>ทารก HN·เพศ·BW·APGAR·เวลา</th><th>ผู้ทำคลอด</th><th>สิทธิ์</th><th>Risk</th></tr></thead>
+    <tbody>${body||`<tr><td colspan="12" class="empty">${ready?'ยังไม่มีการคลอดที่บันทึกไว้ในเดือนนี้':'กำลังโหลด…'}</td></tr>`}</tbody></table></div></div>`;
+  $$('[data-ym]').forEach(b=>b.onclick=()=>{curYM=b.dataset.ym;renderRegister()});
+  const ymI=$('#ym');if(ymI)ymI.onchange=()=>{if(ymI.value){curYM=ymI.value;renderRegister()}};
+  const qi=$('#q');qi.oninput=()=>{q=qi.value;clearTimeout(qi.t);qi.t=setTimeout(()=>{renderRegister();const n=$('#q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)};
+  $$('tr.row').forEach(tr=>tr.onclick=()=>location.hash='edit-'+tr.dataset.id)}
+
+/* ---------- form ---------- */
+let formDirty=false;
+const F=(n,l,o={})=>({n,l,...o});
+const SECTIONS=[
+ ['1 · มารดาและการคลอด',[F('deliver_date','วันที่คลอด *',{t:'date'}),F('mother_hn','HN แม่ *',{im:'numeric'}),F('mother_name','ชื่อมารดา *',{s:2,ph:'น.ส./นาง ชื่อ สกุล'}),F('husband_name','ชื่อสามี',{s:2}),
+   F('age','อายุ (ปี)',{im:'numeric'}),F('ga','GA (สัปดาห์+วัน)',{ph:'39+4'}),F('g','G',{im:'numeric'}),F('p_term','P (ครบกำหนด)',{im:'numeric'}),F('p_preterm','P (ก่อนกำหนด)',{im:'numeric'}),F('a','A',{im:'numeric'}),F('l','L',{im:'numeric'})]],
+ ['2 · ฝากครรภ์',[F('anc_place','ฝากครรภ์ที่',{s:2,dl:['รพ.ยางตลาด','NO ANC']}),F('anc_first_ga','ANC ครั้งแรก (GA)',{ph:'10+3'}),F('anc_visits_std','ครั้งตามเกณฑ์',{im:'numeric'}),F('anc_visits_total','ครั้งทั้งหมด',{im:'numeric'}),F('special_anc','ฝากพิเศษ',{opt:C.YN}),'QUALITY']],
+ ['3 · ผลตรวจทางห้องปฏิบัติการ',[F('lab1','LAB1',{opt:C.LAB}),F('lab2','LAB2',{opt:C.LAB}),F('hct1','Hct1 (%)',{im:'decimal'}),F('hct2','Hct2 (%)',{im:'decimal'}),F('hct_lr','Hct LR (%)',{im:'decimal'}),F('mcv','MCV',{im:'decimal'}),
+   F('dcip','DCIP',{opt:C.RES}),F('hiv','HIV',{opt:C.RES}),F('hbsag','HBsAg',{opt:C.RES}),F('atk','ผล ATK',{opt:C.ATK}),F('covid_vac','Covid vaccine (เข็ม)',{opt:C.VAC})]],
+ ['4 · ที่อยู่และสิทธิการรักษา',[F('addr','บ้านเลขที่-หมู่',{ph:'67 ม.2'}),F('tambon','ตำบล',{dl:C.TAMBON}),F('amphoe','อำเภอ',{dl:['ยางตลาด']}),F('province','จังหวัด',{dl:['กาฬสินธุ์']}),F('right_','สิทธิ์',{s:2,opt:C.RIGHTS})]],
+ ['5 · การคลอด',[F('risk','Risk / ภาวะเสี่ยง',{s:6,area:2,ph:'เช่น CPD, GDMA2, Previous C/S'}),F('labor_mode','วิธีคลอด *',{s:2,opt:C.MODES.map(m=>[m[0],m[1]])}),F('perineum','ฝีเย็บ',{s:2,opt:C.PER}),F('partograph','Partograph',{opt:C.YN}),
+   F('labor_text','Type of labor เพิ่มเติม (ข้อความต่อท้าย)',{s:6,ph:'c Precipitate labor'}),'PREVIEW']]];
+const INF=[F('hn','HN ลูก',{im:'numeric'}),F('name','ชื่อทารก',{s:2,ph:'ด.ช./ด.ญ. ชื่อ สกุล'}),F('birth_time','เวลาเกิด',{t:'time'}),F('sex','เพศ',{opt:C.SEX}),F('outcome','สถานะแรกเกิด',{opt:C.OUT,nob:1}),
+  F('apgar1','APGAR 1 นาที',{im:'numeric'}),F('apgar5','APGAR 5 นาที',{im:'numeric'}),F('apgar10','APGAR 10 นาที',{im:'numeric'}),F('bw','น้ำหนัก BW (กรัม)',{im:'numeric'}),F('attendant','ผู้ทำคลอด',{s:2,dl:'staff'})];
+function ctl(f,name,v){const val=v??'';const id=' id="f-'+esc(name)+'" name="'+esc(name)+'"';
+  if(f.opt){const opts=f.opt.map(o=>Array.isArray(o)?o:[o,o]);const has=opts.some(o=>o[0]===val);
+    return `<select${id}>${f.nob?'':'<option value="">—</option>'}${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===val?' selected':''}>${esc(o[1])}</option>`).join('')}${val&&!has?`<option value="${esc(val)}" selected>${esc(val)} (ค่าเดิม)</option>`:''}</select>`}
+  if(f.area)return `<textarea${id} rows="${f.area}" placeholder="${esc(f.ph||'')}">${esc(val)}</textarea>`;
+  return `<input${id} type="${f.t||'text'}" value="${esc(val)}"${f.im?` inputmode="${f.im}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${f.dl?` list="dl-${f.dl==='staff'?'staff':f.n}"`:''} autocomplete="off">`}
+function field(f,name,v,extra=''){return `<label class="${f.s?'s'+f.s:''}">${esc(f.l)}${extra||ctl(f,name,v)}</label>`}
+function infantBlock(n,i){return `<fieldset class="infant"><legend>ทารกคนที่ ${n} ${n>1?`<button type="button" class="btn sm ghost rm" data-n="${n}">ลบ</button>`:''}</legend><div class="grid">
+  ${INF.map(f=>field(f,`inf${n}_${f.n}`,f.n==='birth_time'&&i[f.n]&&i[f.n].length!==5?'':i[f.n])).join('')}</div></fieldset>`}
+let draftInfants=null,errs=[];
+function renderForm(){const d=editId?rows.find(r=>r.id===editId):null;
+  if(editId&&!d){$('#v-form').innerHTML=`<div class="panel"><p class="empty">${ready?'ไม่พบรายการนี้ (อาจถูกลบแล้ว)':'กำลังโหลด…'}</p><a class="btn ghost" href="#register">← กลับทะเบียน</a></div>`;return}
+  const v=d?{...d}:{deliver_date:todayISO(),province:'กาฬสินธุ์',amphoe:'ยางตลาด',special_anc:'N',partograph:'Y'};
+  const infants=draftInfants||(v.infants&&v.infants.length?v.infants:[{outcome:'มีชีพ'}]);draftInfants=null;
+  const qm=String(v.anc_quality||'').match(/^\s*(\d)(?:\s*\/\s*([\d,\s-]+))?/);const qs=qm?qm[1]:'',miss=qm?(qm[2]||'').match(/\d/g)||[]:[];
+  const staff=[...new Set(rows.flatMap(r=>(r.infants||[]).map(i=>i.attendant)).filter(Boolean))];
+  const seq=d?withSeq().find(x=>x.id===d.id):null;
+  const sec=SECTIONS.map(([t,fs])=>`<div class="panel"><h3>${t}</h3><div class="grid">${fs.map(f=>f==='QUALITY'
+    ?`<label>ฝากครรภ์คุณภาพ<select name="anc_q_score" id="f-anc_q_score"><option value="">—</option>${[0,1,2,3,4,5,6].map(k=>`<option value="${k}"${String(k)===qs?' selected':''}>${k}/6</option>`).join('')}</select></label>
+      <div class="s3 checks">ข้อที่ยังไม่ผ่าน ${[1,2,3,4,5,6].map(k=>`<label><input type="checkbox" name="anc_q_miss" value="${k}"${miss.includes(String(k))?' checked':''}> ${k}</label>`).join('')}</div>
+      ${v.anc_quality&&!qm?`<p class="muted s2">ค่าเดิม: ${esc(v.anc_quality)}</p>`:''}`
+    :f==='PREVIEW'?`<p class="s6 muted">แสดงในทะเบียนเป็น: <b id="lp"></b></p>`
+    :field(f,f.n,v[f.n])).join('')}</div></div>`).join('');
+  $('#v-form').innerHTML=`<p><a href="#register">← กลับทะเบียน</a>${seq?` <span class="muted">· ลำดับเดือน ${seq._m} · ลำดับปี ${seq._y}</span>`:''}${d&&d.updated_by?` <span class="muted">· แก้ไขล่าสุด ${esc(d.updated_by)} ${esc(String(d.updated_at||'').slice(0,16).replace('T',' '))}</span>`:''}</p>
+   <form id="lr" novalidate><fieldset style="border:0;padding:0;margin:0;display:grid;gap:16px;min-width:0"${can('nurse')?'':' disabled'}>${errs.length?`<div class="errs"><b>ยังบันทึกไม่ได้</b><ul>${errs.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+   ${sec}<div class="panel"><h3>6 · ทารก <button type="button" class="btn sm ghost" id="add-inf">+ เพิ่มทารก (แฝด)</button></h3><div id="infs">${infants.map((i,k)=>infantBlock(k+1,i)).join('')}</div></div>
+   <div class="panel"><h3>7 · หมายเหตุ</h3><textarea name="note" id="f-note" rows="3">${esc(v.note||'')}</textarea></div>
+   </fieldset><div class="save"${can('nurse')?'':' hidden'}>${d&&can('admin')?'<button type="button" class="btn danger left" id="del">ลบรายการ</button>':''}<button class="btn" type="submit" value="list">บันทึก</button>${d?'':'<button class="btn ghost" type="submit" value="again">บันทึกแล้วเพิ่มรายถัดไป</button>'}</div></form>
+   <datalist id="dl-staff">${staff.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+   ${SECTIONS.flatMap(s=>s[1]).filter(f=>f.dl).map(f=>`<datalist id="dl-${f.n}">${[...new Set([...f.dl,...rows.map(r=>r[f.n]).filter(Boolean)])].slice(0,60).map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`).join('')}`;
+  errs=[];const form=$('#lr');const lp=()=>{const g=n=>(form.elements[n]||{}).value||'';$('#lp').textContent=laborText({labor_mode:g('labor_mode'),perineum:g('perineum'),labor_text:g('labor_text')})||'—'};lp();
+  form.oninput=e=>{formDirty=true;lp();const el=e.target;if(/_apgar\d+$/.test(el.name)){const x=+el.value;el.classList.toggle('bad',el.value!==''&&(isNaN(x)||x<0||x>10))}};
+  form.onchange=lp;
+  $('#add-inf').onclick=()=>{const cur=readInfants(form);const first=cur[0]||{};cur.push({outcome:'มีชีพ',attendant:first.attendant||''});keepDraft(form,cur)};
+  $$('.rm',form).forEach(b=>b.onclick=()=>{const cur=readInfants(form);cur.splice(+b.dataset.n-1,1);keepDraft(form,cur)});
+  form.elements.mother_hn.onblur=()=>{const hn=form.elements.mother_hn.value.trim();if(!hn||d)return;
+    const last=withSeq().filter(r=>r.mother_hn===hn).pop();if(!last)return;let n=0;
+    for(const k of['mother_name','husband_name','addr','tambon','amphoe','province','right_','anc_place']){const el=form.elements[k];if(el&&last[k]&&(!el.value||['amphoe','province'].includes(k))){el.value=last[k];n++}}
+    if(n)toast('เติมข้อมูลจากการคลอดครั้งก่อน ('+thDate(last.deliver_date)+')')};
+  form.onsubmit=async e=>{e.preventDefault();const again=e.submitter&&e.submitter.value==='again';const r=readForm(form);
+    if(r.errors.length){errs=r.errors;keepDraft(form,r.infants);return}
+    const dup=rows.find(x=>x.id!==editId&&x.mother_hn===r.d.mother_hn&&Math.abs(new Date(x.deliver_date)-new Date(r.d.deliver_date))<=30*864e5);
+    if(dup&&!(await ask(`HN ${r.d.mother_hn} มีการคลอดบันทึกไว้แล้ววันที่ ${thDate(dup.deliver_date)} — ยืนยันว่าไม่ใช่รายการซ้ำ?`,'บันทึก')))return;
+    const doc={...(d||{}),...r.d,infants:r.infants,id:editId||uid()};delete doc._m;delete doc._y;
+    const sb=e.submitter;if(sb){sb.disabled=true;sb.textContent='กำลังบันทึก…'}
+    try{await put(doc)}catch(err){toast('บันทึกไม่สำเร็จ: '+err.message);if(sb){sb.disabled=false;sb.textContent='บันทึก'}return}
+    formDirty=false;toast(r.warns.length?'บันทึกแล้ว · '+r.warns.join(' · '):'บันทึกแล้ว');curYM=doc.deliver_date.slice(0,7);
+    if(again){location.hash==='#new'?(renderForm(),scrollTo(0,0)):location.hash='new'}else location.hash='register'};
+  if(d)$('#del').onclick=async()=>{if(await ask('ลบรายการการคลอดนี้? (กู้คืนได้ที่แท็บ บัญชี/ผู้ดูแล)','ลบ')){try{await del(d.id);toast('ลบแล้ว');location.hash='register'}catch(e){toast(e.message)}}}}
+function keepDraft(form,infs){const snap={};for(const el of form.elements)if(el.name&&!/^inf\d/.test(el.name))snap[el.name]=el.type==='checkbox'?null:el.value;
+  const miss=$$('[name=anc_q_miss]:checked',form).map(c=>c.value);draftInfants=infs;const keepErr=errs;renderForm();errs=[];
+  if(keepErr.length){}const f=$('#lr');for(const[k,v]of Object.entries(snap))if(v!=null&&f.elements[k]&&f.elements[k].type!=='checkbox')f.elements[k].value=v;
+  $$('[name=anc_q_miss]',f).forEach(c=>c.checked=miss.includes(c.value));formDirty=true;f.oninput({target:f})}
+function readInfants(form){const out=[];for(let n=1;form.elements['inf'+n+'_hn'];n++){const i={};for(const f of INF)i[f.n]=form.elements[`inf${n}_${f.n}`].value.trim()||null;out.push(i)}return out}
+function readForm(form){const E=[],W=[],d={};const g=n=>(form.elements[n]?form.elements[n].value.trim():'')||null;
+  for(const f of SECTIONS.flatMap(s=>s[1]).filter(f=>f.n))d[f.n]=g(f.n);d.note=g('note');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d.deliver_date||''))E.push('กรุณาระบุวันที่คลอด');else if(d.deliver_date>todayISO())E.push('วันที่คลอดเป็นวันในอนาคต');
+  for(const k of['age','g','p_term','p_preterm','a','l','anc_visits_std','anc_visits_total'])if(d[k]!=null){const n=int(d[k]);if(n==null||n<0)E.push(`ช่อง ${k} ต้องเป็นตัวเลข`);d[k]=n}
+  if(d.age!=null&&(d.age<10||d.age>60))W.push(`อายุ ${d.age} ปี — ตรวจสอบอีกครั้ง`);
+  d.ga=normGA(d.ga);if(d.ga&&gaW(d.ga)==null)E.push('GA ต้องเป็นรูปแบบ สัปดาห์+วัน เช่น 39+4');if(d.anc_first_ga&&gaW(d.anc_first_ga)!=null)d.anc_first_ga=normGA(d.anc_first_ga);
+  if(!d.mother_hn)E.push('กรุณาระบุ HN แม่');else if(!/^\d{1,12}$/.test(d.mother_hn))E.push('HN แม่ต้องเป็นตัวเลข');
+  if(!d.mother_name)E.push('กรุณาระบุชื่อมารดา');if(!d.labor_mode&&!d.labor_text)E.push('กรุณาเลือกวิธีคลอด');
+  const qs=g('anc_q_score'),miss=$$('[name=anc_q_miss]:checked',form).map(c=>c.value);
+  const old=editId&&rows.find(r=>r.id===editId);d.anc_quality=qs?qs+(miss.length?'/'+miss.join(','):''):(old&&old.anc_quality&&!/^\s*\d/.test(old.anc_quality)?old.anc_quality:null);
+  const infants=readInfants(form).filter(i=>Object.entries(i).some(([k,v])=>v&&k!=='outcome'));
+  infants.forEach((i,k)=>{for(const a of['apgar1','apgar5','apgar10'])if(i[a]!=null){const n=int(i[a]);if(n==null||n<0||n>10)E.push(`ทารกคนที่ ${k+1}: APGAR ต้องเป็น 0–10`);i[a]=n}
+    if(i.bw!=null){const n=int(i.bw);if(n==null||n<200||n>7000)E.push(`ทารกคนที่ ${k+1}: น้ำหนักเป็นกรัม (200–7000)`);i.bw=n}
+    if(i.hn&&!/^\d{1,12}$/.test(i.hn))E.push(`ทารกคนที่ ${k+1}: HN ต้องเป็นตัวเลข`);i.outcome=i.outcome||'มีชีพ'});
+  if(!infants.length)E.push('กรุณาบันทึกข้อมูลทารกอย่างน้อย 1 คน');
+  return{d,infants:infants.length?infants:readInfants(form),errors:[...new Set(E)],warns:W}}
+
+/* ---------- overview ---------- */
+function summarize(list){const inf=list.flatMap(d=>d.infants||[]);const G={normal:0,instrument:0,breech:0,cs:0,bba:0,other:0};list.forEach(d=>G[group(d)||'other']++);
+  const vag=list.filter(d=>['normal','instrument','breech'].includes(group(d)));const pick=(a,f)=>a.map(f).filter(v=>v!=null);
+  const ages=pick(list,d=>d.age),gas=pick(list,d=>gaW(d.ga)),anc=pick(list,d=>gaW(d.anc_first_ga)),q=pick(list,d=>{const m=String(d.anc_quality||'').match(/^\s*(\d)/);return m?+m[1]:null}),
+    vis=pick(list,d=>d.anc_visits_std),hct=pick(list,d=>{const h=num(d.hct_lr);return h!=null&&h>=10&&h<=65?h:null}),bw=pick(inf,i=>i.bw),ap=pick(inf,i=>i.apgar1),
+    part=vag.filter(d=>d.partograph==='Y'||d.partograph==='N'),pos=v=>String(v||'').toLowerCase().startsWith('pos');
+  const T=(l,n,dd,u='ราย',good)=>({l,n,d:dd,u,good});
+  return{G,mothers:list.length,infants:inf.length,twins:list.filter(d=>(d.infants||[]).length>1).length,still:inf.filter(i=>i.outcome==='ไร้ชีพ').length,
+    rights:Object.entries(list.reduce((a,d)=>(a[d.right_||'ไม่ระบุ']=(a[d.right_||'ไม่ระบุ']||0)+1,a),{})).sort((a,b)=>b[1]-a[1]),
+    att:Object.entries(inf.reduce((a,i)=>(a[i.attendant||'ไม่ระบุ']=(a[i.attendant||'ไม่ระบุ']||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,10),
+    tiles:[T('ผ่าท้องคลอด (C/S)',G.cs,list.length),T('หัตถการ V/E · F/E',G.instrument,list.length),T('คลอดก่อนถึง รพ. (BBA)',G.bba,list.length),
+      T('ทารกน้ำหนัก < 2,500 g',bw.filter(b=>b<2500).length,bw.length,'คน'),T('APGAR 1 นาที ≤ 7',ap.filter(a=>a<=7).length,ap.length,'คน'),
+      T('คลอดก่อนกำหนด GA < 37 สัปดาห์',gas.filter(g=>g<37).length,gas.length),T('มารดาอายุ < 20 ปี',ages.filter(a=>a<20).length,ages.length),T('มารดาอายุ ≥ 35 ปี',ages.filter(a=>a>=35).length,ages.length),
+      T('ฝากครรภ์ครั้งแรก ≤ 12 สัปดาห์',anc.filter(g=>g<=12).length,anc.length,'ราย',1),T('ฝากครรภ์ตามเกณฑ์ครบ 8 ครั้ง',vis.filter(v=>v>=8).length,vis.length,'ราย',1),
+      T('ฝากครรภ์คุณภาพครบ 6 ข้อ',q.filter(x=>x>=6).length,q.length,'ราย',1),T('ไม่ได้ฝากครรภ์ (NO ANC)',list.filter(d=>/NO ANC/i.test(d.anc_place||'')).length,list.length),
+      T('ซีด Hct LR < 33%',hct.filter(h=>h<33).length,hct.length),T('ใช้ Partograph (คลอดทางช่องคลอด)',part.filter(d=>d.partograph==='Y').length,part.length,'ราย',1),
+      T('DCIP Positive',list.filter(d=>pos(d.dcip)).length,list.length),T('HIV / HBsAg Positive',list.filter(d=>pos(d.hiv)||pos(d.hbsag)).length,list.length)]}}
+function fyMonths(f){const ce=f-543;return[[ce-1,10],[ce-1,11],[ce-1,12],...[1,2,3,4,5,6,7,8,9].map(m=>[ce,m])]}
+let chartRO=null;
+function renderOverview(){const all=rows;const years=[...new Set([fyOf(todayISO()),...all.map(d=>fyOf(d.deliver_date))])].sort((a,b)=>b-a);
+  const inFY=all.filter(d=>fyOf(d.deliver_date)===fy);const sel=fyMonth?inFY.filter(d=>d.deliver_date.startsWith(fyMonth)):inFY;const s=summarize(sel);
+  const months=fyMonths(fy).map(([y,m])=>{const k=y+'-'+pad(m),o={k,l:TH_S[m-1]+' '+String(y+543).slice(2),total:0};for(const g in GL)o[g]=0;inFY.filter(d=>d.deliver_date.startsWith(k)).forEach(d=>{o[group(d)||'other']++;o.total++});return o});
+  const pct=(n,d)=>d?(100*n/d).toFixed(1):null;
+  $('#v-overview').innerHTML=`<div class="bar"><label class="muted">ปีงบประมาณ <select id="fy">${years.map(y=>`<option${y===fy?' selected':''}>${y}</option>`).join('')}</select></label>
+    <label class="muted">เดือน <select id="fym"><option value="">ทั้งปีงบ</option>${fyMonths(fy).map(([y,m])=>{const k=y+'-'+pad(m);return`<option value="${k}"${k===fyMonth?' selected':''}>${TH_M[m-1]} ${y+543}</option>`}).join('')}</select></label></div>
+   <div class="cards"><div class="card c1"><h3>มารดาคลอด</h3><b>${s.mothers} <small>ราย</small></b><p>แฝด ${s.twins} ราย</p></div>
+    <div class="card c2"><h3>ทารกเกิด</h3><b>${s.infants} <small>คน</small></b><p>ไร้ชีพ ${s.still} คน</p></div>
+    <div class="card c3"><h3>ผ่าท้องคลอด</h3><b>${s.G.cs} <small>ราย</small></b><p>${s.mothers?pct(s.G.cs,s.mothers)+'% ของการคลอด':'&nbsp;'}</p></div>
+    <div class="card c4"><h3>คลอดทางช่องคลอด</h3><b>${s.G.normal+s.G.instrument+s.G.breech} <small>ราย</small></b><p>ปกติ ${s.G.normal} · หัตถการ ${s.G.instrument} · ท่าก้น ${s.G.breech}</p></div></div>
+   <div class="two"><div class="panel"><h3>การคลอดรายเดือน ปีงบ ${fy}</h3><div class="key">${Object.keys(GL).map(g=>`<span><i style="background:${GC[g]}"></i>${GL[g]}</span>`).join('')}</div><div class="fig"><svg id="chart" role="img" aria-label="จำนวนการคลอดรายเดือน"></svg></div></div>
+    <div class="panel"><h3>สิทธิการรักษา</h3><table class="list">${s.rights.map(([k,n])=>`<tr><td>${esc(k)}</td><td class="n">${n}</td></tr>`).join('')||'<tr><td class="muted">ไม่มีข้อมูล</td></tr>'}</table>
+     <h3 style="margin-top:14px">ผู้ทำคลอด</h3><table class="list">${s.att.map(([k,n])=>`<tr><td>${esc(k)}</td><td class="n">${n}</td></tr>`).join('')||'<tr><td class="muted">ไม่มีข้อมูล</td></tr>'}</table></div></div>
+   <div class="panel"><h3>ตัวชี้วัดจากทะเบียน ${fyMonth?'เดือนที่เลือก':'ปีงบ '+fy}</h3><div class="q">${s.tiles.map(t=>`<div class="qt${t.good?' good':''}"><span>${t.l}</span>${t.d?`<b>${pct(t.n,t.d)}% <small>${t.n}/${t.d} ${t.u}</small></b>`:'<b><small>ไม่มีข้อมูล</small></b>'}</div>`).join('')}</div>
+    <p class="muted">ตัวหาร = รายที่บันทึกค่านั้นไว้ · ค่าว่างหรืออ่านไม่ได้ไม่นับ</p></div>`;
+  $('#fy').onchange=e=>{fy=+e.target.value;fyMonth='';renderOverview()};$('#fym').onchange=e=>{fyMonth=e.target.value;renderOverview()};
+  const svg=$('#chart');const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const narrow=W<520,L=30,R=6,T=18,B=28,w=W-L-R,h=H-T-B;
+    const top=Math.max(1,...months.map(m=>m.total)),step=Math.max(1,Math.ceil(top/4)),mx=step*4,bw=w/12;let o='';
+    for(let k=0;k<=4;k++){const y=T+h-h*k/4;o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".15"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${step*k}</text>`}
+    months.forEach((m,i)=>{const x=L+i*bw+bw*.18,bwid=bw*.64;let y=T+h;for(const g in GL){const v=m[g];if(!v)continue;const bh=h*v/mx;y-=bh;o+=`<rect x="${x}" y="${y}" width="${bwid}" height="${bh}" fill="${GC[g]}"><title>${esc(m.l)} · ${GL[g]} ${v}</title></rect>`}
+      if(m.total)o+=`<text x="${x+bwid/2}" y="${y-5}" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">${m.total}</text>`;
+      if(!narrow||i%2===0)o+=`<text x="${x+bwid/2}" y="${H-9}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".75">${esc(narrow?m.l.split(' ')[0]:m.l)}</text>`});svg.innerHTML=o};
+  if(chartRO)chartRO.disconnect();chartRO=new ResizeObserver(draw);chartRO.observe(svg)}
+
+/* ---------- Excel export / import ---------- */
+const HEAD=['Date','ลำดับเดือน','ลำดับปี','HNแม่','HNลูก','ชื่อมารดา','ชื่อสามี','ชื่อทารก','Age','GA','G','P','P','A','L','ฝากครรภ์ที่','ANC ครั้งแรก','จำนวนครั้งฝากครรภ์','ฝากครรภ์คุณภาพ','LAB1','LAB2','Hct1','Hct2','Hct LR','MCV','DCIP','HIV','HBsAg','บ้านเลขที่-หมู่','ตำบล','อำเภอ','จังหวัด','สิทธ์','ผลATK','Covid vaccine','Risk','Type of labor','Time','Sex','APGAR','BW','ผู้ทำคลอด','ฝากพิเศษ','Partograph','หมายเหตุ'];
+function rowsFor(d){const infs=d.infants&&d.infants.length?d.infants:[{}],tw=infs.length>1;
+  return infs.map((i,k)=>{const nm=tw?'Twin'+'ABCDE'[k]+(i.name||''):i.name;const vis=d.anc_visits_std==null&&d.anc_visits_total==null?null:(d.anc_visits_total!=null?`${d.anc_visits_std??''}/${d.anc_visits_total}`:String(d.anc_visits_std));
+    const mo=k?[null,i.hn,null,null,nm,...Array(29).fill(null)]:[d.mother_hn,i.hn,d.mother_name,d.husband_name,nm,d.age,d.ga,d.g,d.p_term,d.p_preterm,d.a,d.l,d.anc_place,d.anc_first_ga,vis,d.anc_quality,
+      d.lab1,d.lab2,d.hct1,d.hct2,d.hct_lr,d.mcv,d.dcip,d.hiv,d.hbsag,d.addr,d.tambon,d.amphoe,d.province,d.right_,d.atk,d.covid_vac,d.risk,laborText(d)];
+    return[+d.deliver_date.slice(8),d._m,d._y,...mo,i.birth_time?i.birth_time.replace(':','.'):null,i.sex,apgar(i)||null,i.bw,i.attendant,d.special_anc,d.partograph,k?null:d.note].map(v=>v??null)})}
+let ioMsg='',preview=null;
+function renderIO(){const months=[...new Set(rows.map(d=>d.deliver_date.slice(0,7)))].sort().reverse();
+  $('#v-io').innerHTML=`<div class="panel"><h2>ส่งออก Excel (หน้าตาเหมือนชีตเดิม 45 คอลัมน์)</h2><div class="bar"><select id="exm"><option value="fy">ทั้งปีงบ ${fyOf(todayISO())}</option><option value="all">ทุกเดือนที่มีข้อมูล</option>${months.map(m=>`<option value="${m}">${TH_M[+m.slice(5)-1]} ${+m.slice(0,4)+543}</option>`).join('')}</select>
+    <button class="btn" id="exp">⬇ ดาวน์โหลด .xlsx</button></div><p class="muted">1 แท็บต่อเดือน · แฝดเป็นแถวต่อกัน (TwinA/TwinB) · วางต่อใน Google Sheets เดิมได้</p></div>
+   <div class="panel"><h2>นำเข้าจากชีตเดิม</h2><p>Google Sheets → <b>ไฟล์ → ดาวน์โหลด → Microsoft Excel (.xlsx)</b> แล้วเลือกไฟล์ที่นี่ ระบบจะอ่านทุกแท็บที่ชื่อมีเดือนและปี พ.ศ. แล้วให้ตรวจก่อนบันทึก</p>
+    <p class="muted">นำเข้าซ้ำได้ รายการที่มีแล้ว (HN แม่เดียวกันภายใน 30 วัน) จะถูกข้าม</p>
+    ${can('admin')?'<div class="bar"><input type="file" id="xf" accept=".xlsx"></div>':'<p class="muted">เฉพาะผู้ดูแลระบบ</p>'}<div id="pv">${ioMsg}</div></div>`;
+  $('#exp').onclick=exportXlsx;const xf=$('#xf');if(xf)xf.onchange=e=>readXlsx(e.target.files[0]);if(preview)showPreview()}
+async function exportXlsx(){if(!window.XLSX){toast('โหลดตัวสร้าง Excel ไม่สำเร็จ');return}const v=$('#exm').value,all=withSeq();
+  const list=v==='all'?all:v==='fy'?all.filter(d=>fyOf(d.deliver_date)===fyOf(todayISO())):all.filter(d=>d.deliver_date.startsWith(v));
+  if(!list.length){toast('ไม่มีข้อมูลในช่วงนี้');return}const wb=XLSX.utils.book_new(),by={};list.forEach(d=>(by[d.deliver_date.slice(0,7)]??=[]).push(d));
+  for(const k of Object.keys(by).sort()){const ws=XLSX.utils.aoa_to_sheet([HEAD,...by[k].flatMap(rowsFor)]);ws['!cols']=HEAD.map((h,i)=>({wch:[5,7,8,10,10].includes(i)?24:i===44?40:[15,35,36].includes(i)?24:9}));
+    XLSX.utils.book_append_sheet(wb,ws,('ทะเบียนคลอด'+TH_M[+k.slice(5)-1]+(+k.slice(0,4)+543)).slice(0,31))}
+  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});const name=v==='fy'?`ทะเบียนคลอด_ปีงบ${fyOf(todayISO())}.xlsx`:v==='all'?'ทะเบียนคลอด_ทั้งหมด.xlsx':`ทะเบียนคลอด_${TH_M[+v.slice(5)-1]}${+v.slice(0,4)+543}.xlsx`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.append(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('ดาวน์โหลดแล้ว');api('me').catch(()=>{})}
+const HMAP=[['date','day'],['hnแม่','mother_hn'],['hnลูก','inf_hn'],['ชื่อมารดา','mother_name'],['ชื่อสามี','husband_name'],['ชื่อทารก','inf_name'],['age','age'],['ga','ga'],['g','g'],['p','p'],['a','a'],['l','l'],
+  ['ฝากครรภ์ที่','anc_place'],['ancครั้งแรก','anc_first_ga'],['จำนวนคร','anc_visits'],['ฝากครรภ์คุณภาพ','anc_quality'],['lab1','lab1'],['lab2','lab2'],['hct1','hct1'],['hct2','hct2'],['hctlr','hct_lr'],['mcv','mcv'],
+  ['dcip','dcip'],['hiv','hiv'],['hbsag','hbsag'],['บ้านเลขที่','addr'],['ตำบล','tambon'],['อำเภอ','amphoe'],['จังหวัด','province'],['สิทธ','right_'],['ผลatk','atk'],['covid','covid_vac'],['risk','risk'],
+  ['typeoflabor','labor'],['time','birth_time'],['sex','sex'],['apgar','apgar'],['bw','bw'],['ผู้ทำคลอด','attendant'],['ฝากพิเศษ','special_anc'],['partograph','partograph'],['หมายเหตุ','note']];
+const EXACT=new Set(['date','g','p','a','l','ga','age','sex','bw','time','mcv','hiv','dcip','risk','apgar']);
+const key=h=>String(h??'').replace(/\s+/g,'').toLowerCase();
+const clean=v=>{if(v==null)return null;if(v instanceof Date)return v;if(typeof v==='number')return Number.isInteger(v)?String(v):String(v);
+  const s=String(v).replace(/\t|\r/g,' ').replace(/([ัิ-ฺ็-๎])\1+/g,'$1').replace(/[  ]+/g,' ').trim();return s||null};
+const RES={n:'Neg',neg:'Neg',negative:'Neg',nr:'Neg',p:'Pos',pos:'Pos',positive:'Pos'};const res=v=>{v=clean(v);return v?RES[String(v).toLowerCase()]||v:null};
+const yn=v=>{v=clean(v);if(!v)return null;const s=String(v).toUpperCase();return s[0]==='Y'?'Y':s[0]==='N'?'N':v};
+function mapHead(r){const out={};let p=0;r.forEach((h,i)=>{const k=key(h);if(!k)return;for(const[pat,f]of HMAP){if(EXACT.has(pat)?k===pat:k.startsWith(pat)){let ff=f;if(f==='p')ff=++p===1?'p_term':'p_preterm';if(!Object.values(out).includes(ff))out[i]=ff;break}}});return out}
+function sheetYM(t){t=String(t).replace(/\s+/g,'');const i=TH_M.findIndex(m=>t.includes(m)),y=t.match(/25\d\d/);return i>=0&&y?[+y[0]-543,i+1]:null}
+function toRec(r){const[mode,per,orig]=splitLabor(clean(r.labor));const vis=(clean(r.anc_visits)||'').match(/\d+/g)||[];const ap=(clean(r.apgar)||'').split(/[-\/,\s]+/).filter(Boolean).map(int).map(v=>v!=null&&v>=0&&v<=10?v:null);
+  const d={mother_hn:clean(r.mother_hn),mother_name:clean(r.mother_name),husband_name:clean(r.husband_name),age:int(clean(r.age)),ga:normGA(clean(r.ga)),g:int(clean(r.g)),p_term:int(clean(r.p_term)),p_preterm:int(clean(r.p_preterm)),
+    a:int(clean(r.a)),l:int(clean(r.l)),anc_place:clean(r.anc_place),anc_first_ga:normGA(clean(r.anc_first_ga)),anc_visits_std:vis[0]?+vis[0]:null,anc_visits_total:vis[1]?+vis[1]:null,anc_quality:clean(r.anc_quality),
+    special_anc:yn(r.special_anc),lab1:clean(r.lab1),lab2:clean(r.lab2),hct1:clean(r.hct1),hct2:clean(r.hct2),hct_lr:clean(r.hct_lr),mcv:clean(r.mcv),dcip:res(r.dcip),hiv:res(r.hiv),hbsag:res(r.hbsag),
+    addr:clean(r.addr),tambon:clean(r.tambon),amphoe:clean(r.amphoe),province:clean(r.province),right_:clean(r.right_),atk:clean(r.atk),covid_vac:clean(r.covid_vac),risk:clean(r.risk)==='-'?null:clean(r.risk),
+    labor_mode:mode,perineum:per,labor_text:orig,partograph:yn(r.partograph),note:clean(r.note)};
+  for(const k of['lab1','lab2'])if(d[k]&&/^[YN]$/i.test(String(d[k]).replace(/[์\s]/g,'')))d[k]=String(d[k]).replace(/[์\s]/g,'').toUpperCase();
+  const sx=clean(r.sex),SX={m:'ชาย',male:'ชาย',f:'หญิง',female:'หญิง'};const bw=int(clean(r.bw));
+  const i={hn:clean(r.inf_hn),name:(clean(r.inf_name)||'').replace(/^twin\s*[a-d]\s*/i,'').trim()||null,birth_time:normTime(r.birth_time instanceof Date?r.birth_time:clean(r.birth_time)),sex:sx?SX[String(sx).toLowerCase()]||sx:null,outcome:'มีชีพ',
+    apgar1:ap[0]??null,apgar5:ap[1]??null,apgar10:ap[2]??null,bw:bw!=null&&bw>=200&&bw<=7000?bw:null,attendant:clean(r.attendant)?.replace(/^คุณ\s*/,'')||null};
+  return[d,Object.entries(i).some(([k,v])=>v&&k!=='outcome')?i:null]}
+async function readXlsx(file){if(!file)return;if(!window.XLSX){toast('โหลดตัวอ่าน Excel ไม่สำเร็จ');return}$('#pv').textContent='กำลังอ่านไฟล์…';
+  try{const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});const sheets=[];
+    for(const name of wb.SheetNames){const ym=sheetYM(name);const a=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null});const hi=a.slice(0,6).findIndex(r=>r.some(c=>key(c)==='hnแม่'));if(hi<0)continue;
+      const cols=mapHead(a[hi]);const items=[],errors=[];
+      a.slice(hi+1).forEach((r,j)=>{const rec={};for(const[i,f]of Object.entries(cols))rec[f]=r[i];if(!Object.values(rec).some(v=>clean(v)))return;const[d,inf]=toRec(rec);
+        if(!d.mother_hn&&!d.mother_name){if(inf&&items.length)items[items.length-1].infants.push(inf);return}
+        let day=rec.day,dd=null;if(day instanceof Date)dd=`${day.getFullYear()}-${pad(day.getMonth()+1)}-${pad(day.getDate())}`;else{const n=int(day);if(ym&&n>=1&&n<=31){const t=new Date(ym[0],ym[1]-1,n);if(t.getMonth()===ym[1]-1)dd=`${ym[0]}-${pad(ym[1])}-${pad(n)}`}}
+        if(!dd){errors.push(`แถว ${hi+j+2}: อ่านวันที่ไม่ได้`);return}d.deliver_date=dd;items.push({...d,infants:inf?[inf]:[]})});sheets.push({name,items,errors})}
+    preview=sheets;ioMsg='';showPreview()}catch(e){$('#pv').textContent='อ่านไฟล์ไม่ได้: '+e.message}}
+const isDup=(d,pool)=>pool.some(x=>x.mother_hn&&x.mother_hn===d.mother_hn&&Math.abs(new Date(x.deliver_date)-new Date(d.deliver_date))<=30*864e5);
+function showPreview(){const pv=$('#pv');if(!preview.length){pv.innerHTML='<p class="muted">ไม่พบแท็บที่มีหัวคอลัมน์ “HNแม่”</p>';return}
+  const st=preview.map(s=>({...s,add:s.items.filter(d=>!isDup(d,rows)).length}));const tot=st.reduce((a,s)=>a+s.add,0);
+  pv.innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>แท็บ</th><th>อ่านได้</th><th>จะเพิ่ม</th><th>ข้าม (มีแล้ว)</th><th>ปัญหา</th></tr></thead><tbody>${st.map(s=>`<tr><td>${esc(s.name)}</td><td class="n">${s.items.length}</td><td class="n">${s.add}</td><td class="n">${s.items.length-s.add}</td><td class="muted">${s.errors.map(esc).join('<br>')}</td></tr>`).join('')}</tbody></table></div>
+    <div class="bar" style="margin-top:12px"><button class="btn" id="commit"${tot?'':' disabled'}>บันทึก ${tot} ราย</button><button class="btn ghost" id="cancel">ยกเลิก</button></div>`;
+  $('#cancel').onclick=()=>{preview=null;renderIO()};
+  $('#commit').onclick=async()=>{const b=$('#commit');b.disabled=true;let n=0;const pool=[...rows];
+    const todo=[];for(const s of preview)for(const d of s.items){if(isDup(d,pool))continue;const doc={...d,id:uid(),source:'import:'+s.name};pool.push(doc);todo.push(doc)}
+    try{for(let k=0;k<todo.length;k+=100){const j=await api('import',{docs:todo.slice(k,k+100)});n+=j.added;b.textContent=`กำลังบันทึก ${n}/${tot}…`}
+      ioMsg=`<p>นำเข้าแล้ว ${n} ราย</p>`}catch(e){ioMsg=`<p class="flag">หยุดที่ ${n} ราย: ${esc(e.message)}</p>`}preview=null;await loadAll(true);renderIO();toast('นำเข้าแล้ว '+n+' ราย')}}
+
+/* ---------- account / admin ---------- */
+let adm={users:null,backups:null,log:null,deleted:null};
+async function renderAdmin(){const v=$('#v-admin');const A=can('admin');
+  v.innerHTML=`<div class="panel"><h2>บัญชีของฉัน</h2><p>${esc(me.display)} <span class="tag">${esc(me.username)}</span> <span class="tag">${esc(me.role)}</span></p>
+    <form class="grid" id="pw"><label class="s2">รหัสผ่านเดิม<input type="password" name="old" required autocomplete="current-password"></label><label class="s2">รหัสผ่านใหม่ (≥ 8 ตัว)<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+    <label class="s2">&nbsp;<button class="btn">เปลี่ยนรหัสผ่าน</button></label></form></div>
+   ${A?`<div class="panel"><h2>สำรองข้อมูล (Google Drive)</h2><p class="muted">ระบบสำรองอัตโนมัติทุกคืน 23:00 น. เก็บ 30 ชุดล่าสุดในโฟลเดอร์ “LR Register — สำรองข้อมูล” · กดสำรองเดี๋ยวนี้ได้ก่อนนำเข้าหรือแก้ไขจำนวนมาก</p>
+     <div class="bar"><button class="btn" id="bk-now">สำรองเดี๋ยวนี้</button><span id="bk-links" class="muted"></span></div><div id="bk-list" class="muted">กำลังโหลด…</div></div>
+    <div class="panel"><h2>ผู้ใช้ระบบ</h2><div class="scroll" id="u-list">กำลังโหลด…</div>
+     <form class="grid" id="u-add" style="margin-top:14px"><label>ชื่อผู้ใช้<input name="username" required pattern="[A-Za-z0-9._\\-]{3,32}"></label><label class="s2">ชื่อที่แสดง<input name="display" required></label>
+     <label>รหัสผ่าน<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><label>บทบาท<select name="role"><option value="nurse">บันทึก/แก้ไข</option><option value="viewer">ดูอย่างเดียว</option><option value="admin">ผู้ดูแล</option></select></label>
+     <label>&nbsp;<button class="btn">+ เพิ่มผู้ใช้</button></label></form></div>
+    <div class="panel"><h2>รายการที่ถูกลบ</h2><div id="del-list" class="muted"><button class="btn sm ghost" id="del-load">แสดงรายการที่ถูกลบ</button></div></div>
+    <div class="panel"><h2>บันทึกการใช้งาน (200 รายการล่าสุด)</h2><div class="scroll" id="a-list">กำลังโหลด…</div></div>`:''}`;
+  $('#pw').onsubmit=async e=>{e.preventDefault();try{await api('passwd',{old:e.target.old.value,password:e.target.password.value});e.target.reset();toast('เปลี่ยนรหัสผ่านแล้ว')}catch(err){toast(err.message)}};
+  if(!A)return;
+  $('#bk-now').onclick=async()=>{const b=$('#bk-now');b.disabled=true;b.textContent='กำลังสำรอง…';try{const j=await api('backup_now');toast('สำรองแล้ว: '+j.name);loadBackups()}catch(e){toast(e.message)}b.disabled=false;b.textContent='สำรองเดี๋ยวนี้'};
+  $('#u-add').onsubmit=async e=>{e.preventDefault();const f=e.target;try{await api('user_add',{username:f.username.value.trim(),display:f.display.value.trim(),password:f.password.value,role:f.role.value});f.reset();toast('เพิ่มผู้ใช้แล้ว');loadUsers()}catch(err){toast(err.message)}};
+  $('#del-load').onclick=loadDeleted;loadBackups();loadUsers();loadAudit()}
+const link=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
+async function loadBackups(){try{const j=await api('backups');$('#bk-links').innerHTML=`${link(j.db,'เปิดชีตฐานข้อมูล')} · ${link(j.folder,'เปิดโฟลเดอร์สำรอง')}`;
+  $('#bk-list').innerHTML=j.files.length?`<table class="list">${j.files.map(f=>`<tr><td>${link(f.url,f.name)}</td><td class="nw">${esc(f.at)}</td></tr>`).join('')}</table>`:'ยังไม่มีไฟล์สำรอง'}catch(e){$('#bk-list').textContent=e.message}}
+async function loadUsers(){try{const j=await api('users');const RL={admin:'ผู้ดูแล',nurse:'บันทึก/แก้ไข',viewer:'ดูอย่างเดียว'};
+  $('#u-list').innerHTML=`<table class="stack"><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อที่แสดง</th><th>บทบาท</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody>${j.users.map(u=>{const self=u.username===me.username;
+    return `<tr data-u="${esc(u.username)}"><td>${esc(u.username)}</td><td>${esc(u.display)}</td><td><select class="u-role"${self?' disabled':''}>${Object.entries(RL).map(([k,l])=>`<option value="${k}"${u.role===k?' selected':''}>${l}</option>`).join('')}</select></td>
+    <td>${u.active==='1'?'ใช้งาน':'<span class="flag">ปิด</span>'}</td><td class="nw"><button class="btn sm ghost u-act"${self?' disabled':''}>${u.active==='1'?'ปิดบัญชี':'เปิดบัญชี'}</button> <button class="btn sm ghost u-pw">ตั้งรหัสใหม่</button></td></tr>`}).join('')}</tbody></table>`;
+  $$('#u-list tr[data-u]').forEach(tr=>{const name=tr.dataset.u,u=j.users.find(x=>x.username===name);
+    const go=async(p,msg)=>{try{await api('user_set',{username:name,...p});toast(msg);loadUsers()}catch(e){toast(e.message)}};
+    $('.u-role',tr).onchange=e=>go({role:e.target.value},'เปลี่ยนบทบาทแล้ว');$('.u-act',tr).onclick=()=>go({active:u.active==='1'?'0':'1'},'อัปเดตสถานะแล้ว');
+    $('.u-pw',tr).onclick=async()=>{const pw=Math.random().toString(36).slice(2,8)+Math.floor(Math.random()*90+10);if(await ask(`ตั้งรหัสผ่านใหม่ให้ ${name} เป็น  ${pw}  (จดไว้ให้ผู้ใช้ แล้วให้เปลี่ยนเองภายหลัง)`,'ตั้งรหัสนี้'))go({password:pw},'ตั้งรหัสใหม่แล้ว: '+pw)}})}
+  catch(e){$('#u-list').textContent=e.message}}
+async function loadAudit(){try{const j=await api('audit');$('#a-list').innerHTML=`<table class="list">${j.log.map(r=>`<tr><td class="nw">${esc(r.at.replace('T',' '))}</td><td>${esc(r.username)}</td><td>${esc(r.action)}</td><td class="muted">${esc(r.detail)}</td></tr>`).join('')}</table>`}catch(e){$('#a-list').textContent=e.message}}
+async function loadDeleted(){const box=$('#del-list');box.textContent='กำลังโหลด…';try{const j=await api('list',{deleted:true});
+  box.innerHTML=j.rows.length?`<table class="list">${j.rows.map(d=>`<tr><td>${thDate(d.deliver_date)}</td><td>${esc(d.mother_hn||'')}</td><td>${esc(d.mother_name||'')}</td><td class="muted">ลบโดย ${esc(d.updated_by||'')}</td><td><button class="btn sm ghost" data-r="${esc(d.id)}">กู้คืน</button></td></tr>`).join('')}</table>`:'ไม่มีรายการที่ถูกลบ';
+  $$('[data-r]',box).forEach(b=>b.onclick=async()=>{try{await api('remove',{id:b.dataset.r,restore:true});toast('กู้คืนแล้ว');loadDeleted();loadAll(true)}catch(e){toast(e.message)}})}catch(e){box.textContent=e.message}}
+addEventListener('beforeunload',e=>{if(formDirty&&view==='form'){e.preventDefault();e.returnValue=''}});
+initStore();
+}
+</script>
+</body>
+</html>
