@@ -176,6 +176,15 @@ h1 .ss{color:var(--marker)}
 .row .rp{grid-column:2;font-size:13.5px;color:var(--muted)}
 .row .rp .ck{color:var(--accent);font-weight:600}
 .nores{color:var(--muted);font-size:15px;margin:0}
+.re{grid-column:2;font-size:13px;color:var(--muted);line-height:1.45}
+.re b{font-family:var(--f-mono);font-weight:600;color:var(--ink)}
+.pq{display:flex;flex-direction:column;gap:12px}
+.pq select{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);max-width:100%}
+.pq-room{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.pq-room button.rn{all:unset;cursor:pointer;font-weight:600;font-size:15px}
+.pq-room button.rn:hover{text-decoration:underline}
+.pq-room .tag{font-size:12px;color:var(--accent);font-weight:600;margin-left:6px}
+.pq-room .tag.co{color:var(--muted);font-weight:500}
 
 .foot{font-size:13px;color:var(--muted);max-width:70ch;margin:0}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:8px 14px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:calc(100vw - 32px)}
@@ -261,6 +270,14 @@ h1 .ss{color:var(--marker)}
       <section class="card info" id="info" aria-live="polite"></section>
     </div>
   </div>
+
+  <section class="rooms pq" id="pq" aria-label="อุปกรณ์ตามผู้รับผิดชอบ" hidden>
+    <div class="rooms-head">
+      <h2>อุปกรณ์ที่แต่ละคนรับผิดชอบ</h2>
+      <select id="pq-sel" aria-label="เลือกผู้รับผิดชอบ"></select>
+    </div>
+    <div id="pq-out"></div>
+  </section>
 
   <section class="rooms" aria-label="รายการห้อง">
     <div class="rooms-head">
@@ -609,6 +626,72 @@ function renderInfo(){
   if (cb) cb.addEventListener("click", () => copyCode(r.code, $("#info-code")));
 }
 
+/* ---------- equipment summary (per room / per person) ---------- */
+const EQ_SKIP = new Set(["sign","window","window_hi","wall","area","stall","pillar","mirror"]);
+const eqClean = n => String(n).replace(/\s*[（(][^)）]*[)）]/g, "").replace(/\s*\d+$/, "").trim() || String(n);
+function eqByRoom(){
+  const m = new Map();
+  items.forEach(it => {
+    if (EQ_SKIP.has(it.type)) return;
+    const r = roomAt(it.x, it.z); if (!r) return;
+    const k = eqClean(it.name);
+    if (!m.has(r.id)) m.set(r.id, new Map());
+    const mm = m.get(r.id); mm.set(k, (mm.get(k) || 0) + 1);
+  });
+  return m;
+}
+const eqTotal = mm => mm ? [...mm.values()].reduce((a, b) => a + b, 0) : 0;
+const eqLine = (mm, max) => {
+  const arr = [...mm].sort((a, b) => b[1] - a[1]);
+  const shown = arr.slice(0, max).map(([n, c]) => esc(n) + (c > 1 ? " ×" + c : ""));
+  return shown.join(", ") + (arr.length > max ? ` และอีก ${arr.length - max} ชนิด` : "");
+};
+let EQ = new Map(), pqPerson = "";
+function personRooms(name){
+  const out = [];
+  ROOMS.forEach(r => { const p = r.people.find(x => !x.unread && x.n === name); if (p) out.push({r, main: p.main}); });
+  return out.sort((a, b) => (b.main - a.main) || String(a.r.code || a.r.name || "").localeCompare(String(b.r.code || b.r.name || "")));
+}
+function renderPeopleEq(){
+  const box = $("#pq"); if (!box) return;
+  const names = [...new Set(ROOMS.flatMap(r => r.people.filter(p => !p.unread).map(p => p.n)))].sort((a, b) => a.localeCompare(b, "th"));
+  if (!HAS_PEOPLE || !names.length){ box.hidden = true; return; }
+  box.hidden = false;
+  if (pqPerson && !names.includes(pqPerson)) pqPerson = "";
+  const sel = $("#pq-sel");
+  sel.innerHTML = `<option value="">— เลือกชื่อ —</option>` + names.map(n => {
+    const rs = personRooms(n), tot = rs.reduce((a, x) => a + eqTotal(EQ.get(x.r.id)), 0);
+    return `<option value="${esc(n)}"${n === pqPerson ? " selected" : ""}>${esc(n)} (${rs.length} ห้อง · ${tot} ชิ้น)</option>`;
+  }).join("");
+  const out = $("#pq-out");
+  if (!pqPerson){ out.innerHTML = `<p class="note" style="margin:0">เลือกชื่อเพื่อดูว่าดูแลห้องไหน และมีอุปกรณ์อะไรบ้างในห้องนั้น</p>`; return; }
+  const rs = personRooms(pqPerson);
+  const all = new Map();
+  rs.forEach(x => { const mm = EQ.get(x.r.id); if (mm) mm.forEach((c, n) => all.set(n, (all.get(n) || 0) + c)); });
+  out.innerHTML =
+    `<p class="note" style="margin:0 0 4px"><b>${esc(pqPerson)}</b> · ${rs.length} ห้อง · อุปกรณ์รวม ${eqTotal(all)} ชิ้น ${all.size} ชนิด (นับเฉพาะอุปกรณ์ที่วางในโมเดล ไม่รวมป้าย/หน้าต่าง/ผนัง/เสา)</p>` +
+    rs.map(({r, main}) => {
+      const mm = EQ.get(r.id);
+      const list = mm && mm.size ? `<ul class="eq">${[...mm].sort((a, b) => b[1] - a[1]).map(([n, c]) => `<li>${esc(n)}${c > 1 ? `<b>×${c}</b>` : ""}</li>`).join("")}</ul>` : `<p class="note" style="margin:0">ยังไม่ได้วางอุปกรณ์ในห้องนี้</p>`;
+      return `<div class="pq-room"><div><button type="button" class="rn" data-id="${esc(r.id)}">${esc(titleOf(r))}</button><span class="tag ${main ? "" : "co"}">${main ? "✓ ผู้รับผิดชอบหลัก" : "ร่วมดูแล"}</span>${r.code && r.name ? ` <span class="note" style="margin:0">${esc(r.name)}</span>` : ""}</div>${list}</div>`;
+    }).join("");
+}
+document.addEventListener("change", e => { if (e.target && e.target.id === "pq-sel"){ pqPerson = e.target.value; renderPeopleEq(); } });
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#pq-out .rn"); if (!b) return;
+  selectRoom(roomById[b.dataset.id], {fly:true, scroll:true});
+});
+let eqTimer = 0;
+function refreshEq(){
+  clearTimeout(eqTimer);
+  eqTimer = setTimeout(() => {
+    EQ = eqByRoom();
+    renderList(); markList();
+    const q = $("#q"); if (q && q.value) q.dispatchEvent(new Event("input"));
+    renderPeopleEq();
+  }, 120);
+}
+
 /* ---------- zone chips ---------- */
 function renderZones(){
   $("#zones").innerHTML = `<button type="button" class="chip" data-z="" aria-pressed="${!zoneFilter}"><span class="sw all"></span>ทุกโซน</button>` +
@@ -632,9 +715,11 @@ function renderList(){
     const rows = ROOMS.filter(r => r.zone === z).map(r => {
       const kind = r.code ? (r.name || kindName(r)) : (r.name || kindName(r));
       const pp = r.people.length ? `<span class="rp">${peopleText(r, true)}</span>` : "";
-      const hay = [r.code || "", r.name || "", kindName(r), r.people.map(p => p.n).join(" "), z.name].join(" ").toLowerCase();
+      const emm = EQ.get(r.id);
+      const hay = [r.code || "", r.name || "", kindName(r), r.people.map(p => p.n).join(" "), z.name, emm ? [...emm.keys()].join(" ") : ""].join(" ").toLowerCase();
+      const re = emm && emm.size ? `<span class="re">อุปกรณ์ <b>${eqTotal(emm)}</b> ชิ้น: ${eqLine(emm, 8)}</span>` : "";
       const dt = r.dim ? ` <span class="rd">${esc(dimText(r).replace(" ม.", "").replace(" (ประมาณ)", "≈"))}</span>` : "";
-      return `<button type="button" class="row" data-id="${esc(r.id)}" data-hay="${esc(hay)}"><span class="rc ${r.code ? "" : "t"}">${esc(r.code || "—")}</span><span class="rk">${esc(kind)}${r.appr ? ` · <span style="color:var(--marker)">อนุมัติแจ้งซ่อม</span>` : ""}${dt}</span>${pp}</button>`;
+      return `<button type="button" class="row" data-id="${esc(r.id)}" data-hay="${esc(hay)}"><span class="rc ${r.code ? "" : "t"}">${esc(r.code || "—")}</span><span class="rk">${esc(kind)}${r.appr ? ` · <span style="color:var(--marker)">อนุมัติแจ้งซ่อม</span>` : ""}${dt}</span>${pp}${re}</button>`;
     }).join("");
     return `<div class="grp" data-z="${z.id}"><div class="grp-h"><span class="sw" style="--h:${z.hue}"></span><b>${esc(z.name)}</b></div>${rows}</div>`;
   }).join("");
@@ -673,7 +758,7 @@ function scrollToViewer(){
   if (rect.top < 0 || rect.bottom > innerHeight) v.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
 }
 
-renderZones(); renderInfo(); renderList();
+renderZones(); renderInfo(); renderList(); refreshEq();
 
 /* ---------- label mode buttons ---------- */
 const lbBtns = {code:$("#lb-code"), people:$("#lb-people"), off:$("#lb-off")};
@@ -1127,6 +1212,7 @@ function afterItemsChange(){
   markRoomItems();
   refreshLabels();
   if (selected) renderInfo();
+  refreshEq();
   const nm = $("#edName");
   if (!(nm && document.activeElement === nm)) renderEditSel();
   dirty = true;
