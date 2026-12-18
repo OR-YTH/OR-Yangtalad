@@ -2345,6 +2345,18 @@
 
   function renderNews(T) {
     albums = buildAlbums(T['ข่าวสาร']);
+    // อัลบั้ม "กิจกรรม 5 ส." รวมภาพกิจกรรมจากแท็บ 5ส-กิจกรรม ด้วย (ไม่ซ้ำกับที่มีอยู่แล้ว)
+    albums.forEach(function (a) {
+      if (String(a.title).replace(/[\s.]/g, '') !== 'กิจกรรม5ส') return;
+      var have = {};
+      a.photos.forEach(function (p) { have[p.src(800)] = 1; });
+      visible(T['5ส-กิจกรรม'] || [], 'หัวข้อ').forEach(function (r) {
+        val(r, 'รูปทั้งหมด').split(/[\r\n,]+/).map(photoFrom).filter(Boolean).forEach(function (p) {
+          if (!have[p.src(800)]) { have[p.src(800)] = 1; a.photos.push(p); }
+        });
+      });
+      if (!a.cover) a.cover = a.photos[0] || null;
+    });
     showSection('news', albums.length > 0);
     var years = [];
     albums.forEach(function (a) { if (a.year && years.indexOf(a.year) < 0) years.push(a.year); });
