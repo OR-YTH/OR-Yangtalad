@@ -2892,6 +2892,13 @@
       return { title: val(r, 'หัวข้อ'), date: val(r, 'วันที่'), before: photoFrom(val(r, 'รูปก่อน')), after: photoFrom(val(r, 'รูปหลัง')),
         cb: val(r, 'คำบรรยายก่อน'), ca: val(r, 'คำบรรยายหลัง') };
     }).filter(function (p) { return p.before && p.after; });
+    // เรียงตามวันที่ ใหม่สุดก่อน (ใช้วันที่หลังทำ ถ้ามีหลายวันที่ในช่องเดียว) · ไม่มีวันที่ไว้ท้าย ตามลำดับในชีต
+    fv.pairs.forEach(function (p, i) {
+      var parts = String(p.date || '').split(/[·|;]/), d = null;
+      for (var k = parts.length - 1; k >= 0 && !d; k--) d = parseThaiDate(parts[k]);
+      p.ymd = d ? d.y * 10000 + d.m * 100 + d.d : 0; p.ord = i;
+    });
+    fv.pairs.sort(function (a, b) { return a.ymd && b.ymd ? (b.ymd - a.ymd) || (a.ord - b.ord) : a.ymd ? -1 : b.ymd ? 1 : a.ord - b.ord; });
     var baPhotos = [];
     fv.pairs.forEach(function (p) {
       baPhotos.push({ src: p.before.src, alt: p.before.alt, orig: p.before.orig, cap: 'ก่อน · ' + p.title + (p.cb ? ' — ' + p.cb : '') });
